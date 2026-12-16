@@ -15,6 +15,36 @@
       <graphic fileref="cover.png"/>
     </figure>
   </preface>
+  <chapter id="architectural-scenes">
+    <title>Architectural scenes</title>
+    <section id="orthographic-camera">
+      <title>Parallel projection</title>
+      <synopsis>(make-orthographic-camera <parameter>options</parameter> <parameter>width</parameter>)</synopsis>
+      <para>Set pos, lookat and up as for a pinhole camera. The positive
+      width specifies the horizontal field in scene units. The image
+      aspect ratio determines the vertical field. All primary rays are
+      parallel when depth of field is disabled.</para>
+      <programlisting>
+(set-camera
+  (make-orthographic-camera
+    '(pos #(0 165 420) lookat #(0 165 0) up #(0 1 0)) 180))
+      </programlisting>
+    </section>
+    <section id="bound-assemblies">
+      <title>Repeated assemblies</title>
+      <synopsis>(make-bound <parameter>group-or-list</parameter>)</synopsis>
+      <para>Pass an object group or a nonempty flat list of scene objects
+      with materials. RayGay builds a local kd-tree. Leave its contents
+      unchanged after construction. Transform instances to place copies.
+      Hits on the indexed parts retain their individual materials.</para>
+      <programlisting>
+(define unit
+  (make-bound (list (make-sphere #(0 0 0) 0.1 iron)
+                    (make-sphere #(1 0 0) 0.1 iron))))
+(add-to-scene (translate (make-instance unit iron) #(0 5 0)))
+      </programlisting>
+    </section>
+  </chapter>
   <chapter id="paths"> 
     <title>Paths</title>
     <para>

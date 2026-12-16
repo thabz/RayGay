@@ -1,0 +1,45 @@
+(load "dimensions.scm")
+(load "materials.scm")
+(load "profiles.scm")
+(load "trellis.scm")
+(load "panels.scm")
+(load "foundations.scm")
+(load "arches.scm")
+(load "frieze.scm")
+(load "platforms.scm")
+(load "modern.scm")
+(load "summit.scm")
+(load "circulation.scm")
+
+;; Grouping and detail state are used only during construction. A returned
+;; instance retains its own hierarchy even after building a different level.
+(define (et-assemble level fit-out)
+  (if (memq level '(draft detailed ultra))
+    (et-build level fit-out)
+    (begin (display "Unknown tower detail level") (newline) #f)))
+
+(define (et-build level fit-out)
+  (set! et-head-count 0)
+  (set! et-fine (not (eq? level 'draft)))
+  (set! et-ultra (eq? level 'ultra))
+  (if et-ultra (set! et-strip (et-head-strip)))
+  (et-copy (et-pack (lambda ()
+    (et-four et-foot)
+    (et-frame-tower)
+    (et-four et-arch)
+    (et-platforms)
+    (et-lantern)
+    (fit-out)))))
+
+(define (make-eiffel-tower level)
+  (et-assemble level (lambda ()
+    (if et-fine (begin (et-circulation) (et-service)))
+    (et-four et-amenities)
+    (et-antennas))))
+
+;; Structural study with the earlier flagstaff. This omits the historic
+;; restaurants and machinery as well as today's visitor installations.
+(define (make-eiffel-structure level)
+  (et-assemble level (lambda ()
+    (et-rod #(0 298 0) #(0 300.515 0) .28 et-iron)
+    (et-rod #(0 300.515 0) #(0 312 0) .074 et-iron))))

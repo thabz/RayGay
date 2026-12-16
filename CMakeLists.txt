@@ -376,6 +376,14 @@ if(HAVE_MPI)
 endif()
 
 if(BUILD_TESTING)
+  if(PNG_FOUND)
+    add_test(NAME eiffel-geometry COMMAND raygay eiffel-check.scm
+             ${CMAKE_CURRENT_BINARY_DIR}/eiffel-check.png)
+    set_tests_properties(eiffel-geometry PROPERTIES
+                         FAIL_REGULAR_EXPRESSION "Eiffel check failed"
+                         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/scenes)
+  endif()
+
   add_executable(testmath src/math/testmath.cpp)
   target_link_libraries(testmath PRIVATE raygay_tracer)
   add_test(NAME testmath COMMAND testmath)

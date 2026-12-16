@@ -97,6 +97,8 @@ protected:
   /// Get a ray going through the screen
   virtual Ray _getRay(const double x, const double y) = 0;
 
+  double aspectRatio() const { return aspect_ratio; }
+
   // General camera
   Vector position;
   Vector up;
