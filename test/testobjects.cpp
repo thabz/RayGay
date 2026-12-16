@@ -8,6 +8,7 @@
 #include <iostream>
 
 #include "aabox.h"
+#include "cameras/pinhole.h"
 #include "materials/material.h"
 #include "objects/bound.h"
 #include "objects/box.h"
@@ -142,6 +143,23 @@ bool transparentCheck(Object *object, double radius) {
   }
   return failures == 0;
 }
+
+class orthographic_test : public Test {
+public:
+  void run() {
+    Orthographic camera(12);
+    camera.setPosition(Vector(7, 3, 10));
+    camera.setLookAt(Vector(7, 3, 0));
+    camera.setUp(Vector(0, 1, 0));
+    camera.setAspectRatio(2);
+    Ray a = camera.getRay(0, 0);
+    Ray b = camera.getRay(1, 1);
+    assertEqualF((a.getOrigin() - Vector(1, -9, 10)).length(), 0);
+    assertEqualF((b.getOrigin() - Vector(13, 15, 10)).length(), 0);
+    assertEqualF((a.getDirection() - b.getDirection()).length(), 0);
+    assertEqualF((a.getDirection() - Vector(0, 0, -1)).length(), 0);
+  }
+};
 
 class ray_test : public Test {
 public:
@@ -1814,6 +1832,7 @@ int main(int argc, char *argv[]) {
 
   TestSuite suite;
 
+  suite.add("Orthographic camera", new orthographic_test());
   suite.add("Ray", new ray_test());
   suite.add("Sphere", new sphere_test());
   suite.add("Halfspace", new halfspace_test());

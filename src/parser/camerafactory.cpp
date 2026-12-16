@@ -1,4 +1,5 @@
 
+#include <cmath>
 #include <iostream>
 
 #include "cameras/camera.h"
@@ -114,6 +115,17 @@ SchemeObject *CameraFactory::s_make_pinhole_camera(Scheme *scheme,
   return camera2scm(camera);
 }
 
+SchemeObject *CameraFactory::s_make_orthographic_camera(
+    Scheme *scheme, SchemeObject *options, SchemeObject *s_width) {
+  const wchar_t *name = L"make-orthographic-camera";
+  double width = safe_scm2double(s_width, 2, name);
+  if (!std::isfinite(width) || width <= 0)
+    throw scheme_exception(L"Orthographic width must be positive");
+  Camera *camera = new Orthographic(width);
+  extractCamera(scheme, options, camera, name);
+  return camera2scm(camera);
+}
+
 SchemeObject *CameraFactory::s_make_lat_long_camera(Scheme *scheme,
                                                     SchemeObject *s_options) {
   Camera *camera = new LatLong();
@@ -177,6 +189,8 @@ SchemeObject *CameraFactory::s_sampler_p(Scheme *scheme, SchemeObject *object) {
 void CameraFactory::register_procs(Scheme *scheme) {
   scheme->assign(L"camera?", 1, 0, 0,
                  (SchemeObject * (*)()) CameraFactory::s_camera_p);
+  scheme->assign(L"make-orthographic-camera", 2, 0, 0,
+                 (SchemeObject * (*)()) CameraFactory::s_make_orthographic_camera);
   scheme->assign(L"make-pinhole-camera", 1, 0, 0,
                  (SchemeObject * (*)()) CameraFactory::s_make_pinhole_camera);
   scheme->assign(L"make-lat-long-camera", 1, 0, 0,

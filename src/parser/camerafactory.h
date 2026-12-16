@@ -11,6 +11,8 @@ class CameraFactory {
 
 public:
   static SchemeObject *s_camera_p(Scheme *scheme, SchemeObject *s_obj);
+  static SchemeObject *s_make_orthographic_camera(Scheme *, SchemeObject *,
+                                                  SchemeObject *);
   static SchemeObject *s_make_pinhole_camera(Scheme *scheme,
                                              SchemeObject *s_options);
   static SchemeObject *s_make_lat_long_camera(Scheme *scheme,

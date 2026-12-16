@@ -33,6 +33,7 @@
 #include "parser/schemeisosurface.h"
 #include "parser/schemeparametrizedsurface.h"
 
+#include <memory>
 #include <vector>
 
 Scheme *SceneObjectFactory::scheme;
@@ -584,6 +585,23 @@ SchemeObject *make_marching_cubes(Scheme *scheme, SchemeObject *s_isosurface,
 
 SchemeObject *make_bound(Scheme *scheme, SchemeObject *s_objectgroup) {
   const wchar_t *proc = L"make-bound";
+  // Freeze a flat assembly in a local kd-tree. Transform instances of
+  // the bound, leaving the indexed geometry in its original frame.
+  if (s_list_p(scheme, s_objectgroup) == S_TRUE) {
+    if (i_null_p(s_objectgroup) == S_TRUE)
+      throw scheme_exception(L"make-bound needs a non-empty group");
+    struct Assembly : ObjectGroup {};
+    std::unique_ptr<Assembly> group(new Assembly());
+    while (i_null_p(s_objectgroup) == S_FALSE) {
+      auto *part = scm2sceneobject(i_car(s_objectgroup), proc, 1);
+      auto *object = dynamic_cast<Object *>(part);
+      if (object && !object->getMaterial())
+        throw scheme_exception(L"make-bound list member without material");
+      group->addObject(part);
+      s_objectgroup = i_cdr(s_objectgroup);
+    }
+    return sceneobject2scm(new Bound(group.release()));
+  }
   SceneObject *sobj = scm2sceneobject(s_objectgroup, proc, 1);
   ObjectGroup *objectgroup = dynamic_cast<ObjectGroup *>(sobj);
   if (objectgroup == NULL)
